@@ -20,7 +20,7 @@
         "Email": {{ campus | Attribute:'CampusEmail','RawValue' | ToJSON }},
         "Phone": {{ campus.PhoneNumber | ToJSON }},
         {% if primaryImage != '' %}
-        "HeaderImage": {{ primaryImage | Prepend:'https://origin.lcbcchurch.com/GetImage.ashx?Guid=' | TriumphImgCdn:'auto=format,compress' | ToJSON }},
+        "HeaderImage": {{ primaryImage | ImageUrl:'',true | Append:'&optimizer=image&disableoptimizations=true' | ToJSON }},
         {% endif %}
         "Schedules":[ {% for sched in schedules %}
             {% assign nextDayOfWeek = sched.NextStartDateTime | Date:'dddd' %}
@@ -59,13 +59,13 @@
         "Images": [
             {% if primaryImage != '' %}
             {
-                "ThumbnailUrl": {{ primaryImage | Prepend:'https://origin.lcbcchurch.com/GetImage.ashx?Guid=' | TriumphImgCdn:'w=300&h=300&fit=crop&auto=format,compress' | ToJSON }}
+                "ThumbnailUrl": {{ primaryImage | ImageUrl:'',true | Append:'&width=300&aspect_ratio=300:300&optimizer=image&disableoptimizations=true' | ToJSON }}
             }
             {% endif %}
             {% for image in images.AttributeMatrixItems %}
                 {% assign imageUrl = image | Attribute:'Image','RawValue' %}
                 ,{
-                    "ThumbnailUrl": {{ imageUrl | Prepend:'https://origin.lcbcchurch.com/GetImage.ashx?Guid=' | TriumphImgCdn:'w=300&h=300&fit=crop&auto=format,compress' | ToJSON }}
+                    "ThumbnailUrl": {{ imageUrl | ImageUrl:'',true | Append:'&width=300&aspect_ratio=300:300&optimizer=image&disableoptimizations=true' | ToJSON }}
                 }
             {% endfor %}
         ]
