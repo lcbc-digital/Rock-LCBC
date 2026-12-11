@@ -13,7 +13,7 @@ where:'Id == 39 && IsActive == true && IsApproved == true'
             {% assign photoId = eventitem.PhotoId %}
             {% if photoId != '' %}
                 <section id="main_secPageTitle" class="page-header has-image" role="banner">
-                    <img src="{{ photoId | Prepend:'https://origin.lcbcchurch.com/GetImage.ashx?Id=' | TriumphImgCdn:'auto=format,compress' }}" sizes="100vw" class="hero-image" alt="" width="{{ eventitem.Photo.Width }}" height="{{ eventitem.Photo.Height }}" itemprop="image">
+                    <img src="{{ photoId | ImageUrl:'',true | Append:'&optimizer=image&disableoptimizations=true' }}" sizes="100vw" class="hero-image" alt="" width="{{ eventitem.Photo.Width }}" height="{{ eventitem.Photo.Height }}" itemprop="image">
                 </section>
             {% endif %}
 

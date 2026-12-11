@@ -50,16 +50,16 @@
                 <div class="hero-overlay"></div>
             {% else %}
                 {% if heroImage != empty %}
-                    {% assign photoUrl = heroImage.Guid | Prepend:'https://origin.lcbcchurch.com/GetImage.ashx?Guid=' %}
+                    {% assign photoUrl = heroImage.Guid | ImageUrl:'',true %}
                     {% assign width = heroImage.Width %}
                     <img
-                        src="{{ photoUrl | TriumphImgCdn:'w=1100&h=550&fit=crop&auto=compress' }}"
-                        srcset="{%- if width >= 550 -%}{{ photoUrl | TriumphImgCdn:'w=350&h=175&fit=crop&auto=format,compress' }} 350w{%- endif -%}
-                                {%- if width >= 1100 -%},{{ photoUrl | TriumphImgCdn:'w=750&h=375&fit=crop&auto=format,compress' }} 750w{%- endif -%}
-                                {%- if width >= 1445 -%},{{ photoUrl | TriumphImgCdn:'w=1100&h=550&fit=crop&auto=format,compress' }} 1100w{%- endif -%}
-                                {%- if width >= 1680 -%},{{ photoUrl | TriumphImgCdn:'w=1500&h=750&fit=crop&auto=format,compress' }} 1500w{%- endif -%}
-                                {%- if width >= 2048 -%},{{ photoUrl | TriumphImgCdn:'w=2200&h=1100&fit=crop&auto=format,compress' }} 2200w{%- endif -%}
-                                {%- if width >= 3000 -%},{{ photoUrl | TriumphImgCdn:'w=3000&h=1500&fit=crop&auto=format,compress' }} 3000w{%- endif -%}"
+                        src="{{ photoUrl | Append:'&width=1100&aspect_ratio=1100:550&optimizer=image&disableoptimizations=true' }}"
+                        srcset="{%- if width >= 550 -%}{{ photoUrl | Append:'&width=350&aspect_ratio=350:175&optimizer=image&disableoptimizations=true' }} 350w{%- endif -%}
+                                {%- if width >= 1100 -%},{{ photoUrl | Append:'&width=750&aspect_ratio=750:375&optimizer=image&disableoptimizations=true' }} 750w{%- endif -%}
+                                {%- if width >= 1445 -%},{{ photoUrl | Append:'&width=1100&aspect_ratio=1100:550&optimizer=image&disableoptimizations=true' }} 1100w{%- endif -%}
+                                {%- if width >= 1680 -%},{{ photoUrl | Append:'&width=1500&aspect_ratio=1500:750&optimizer=image&disableoptimizations=true' }} 1500w{%- endif -%}
+                                {%- if width >= 2048 -%},{{ photoUrl | Append:'&width=2200&aspect_ratio=2200:1100&optimizer=image&disableoptimizations=true' }} 2200w{%- endif -%}
+                                {%- if width >= 3000 -%},{{ photoUrl | Append:'&width=3000&aspect_ratio=3000:1500&optimizer=image&disableoptimizations=true' }} 3000w{%- endif -%}"
                         sizes="100vw"
                         class="hero-image"
                         alt=""

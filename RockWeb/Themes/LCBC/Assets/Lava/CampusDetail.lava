@@ -178,7 +178,7 @@
                                         <div class="col-xs-12 col-md-4">
                                             <div class="card card-transparent">
                                                     <div class="card-img-header">
-                                                        <img src="{{ 'https://origin.lcbcchurch.com/GetImage.ashx?Id=' | Append:itemOccurrence.EventItem.PhotoId | TriumphImgCdn:'auto=format,compress&fit=crop&w=512&h=288' }}" alt="" class="card-img-top img-responsive" loading="lazy" width="512" height="288">
+                                                        <img src="{{ itemOccurrence.EventItem.PhotoId | ImageUrl:'',true | Append:'&width=512&aspect_ratio=512:288&optimizer=image&disableoptimizations=true' }}" alt="" class="card-img-top img-responsive" loading="lazy" width="512" height="288">
                                                     </div>
                                                 <div class="card-body">
                                                     <h4 class="card-title"><a href="/events/{{ itemOccurrence.EventItemId }}" class="stretched-link">{{ item | First | Property:'Name' }}</a></h4>
@@ -288,7 +288,7 @@
                             {% assign campusPhotoGuid = campusLeader | Attribute:'StaffPhoto','RawValue' %}
                             <div class="d-flex flex-row align-items-center gap-2">
                                 {% if campusPhotoGuid != '' %}
-                                    <img src="{{ 'https://origin.lcbcchurch.com/GetImage.ashx?Guid=' | Append:campusPhotoGuid | TriumphImgCdn:'auto=format,compress&w=100&h=100&fit=crop' }}" alt="" class="img-responsive">
+                                    <img src="{{ campusPhotoGuid | ImageUrl:'',true | Append:'&width=100&aspect_ratio=100:100&optimizer=image&disableoptimizations=true' }}" alt="" class="img-responsive">
                                 {% endif %}
                                 <div>
                                     <h6 class="m-0">{{ campusLeader.FullName }}</h6>
