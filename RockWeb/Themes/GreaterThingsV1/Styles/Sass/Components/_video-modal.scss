@@ -35,7 +35,8 @@
         padding: 0;
     }
 
-    .video-frame {
+    .video-frame,
+    .video-player {
         aspect-ratio: var(--video-frame-aspect-ratio, 16 / 9);
         width: 100%;
 

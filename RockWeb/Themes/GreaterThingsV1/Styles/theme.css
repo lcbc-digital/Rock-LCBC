@@ -2757,6 +2757,14 @@ small, .small {
   opacity: var(--modal-backdrop-opacity, 0.85);
 }
 
+html {
+  scrollbar-gutter: stable;
+}
+
+body.modal-open {
+  padding-right: 0 !important;
+}
+
 .nav.nav-stacked .nav-heading {
   font-size: 0.75rem;
   font-weight: 300;
@@ -3030,12 +3038,15 @@ small, .small {
   position: relative;
   padding: 0;
 }
-.modal.video-modal .video-frame {
+.modal.video-modal .video-frame,
+.modal.video-modal .video-player {
   aspect-ratio: var(--video-frame-aspect-ratio, 16/9);
   width: 100%;
 }
 .modal.video-modal .video-frame video,
-.modal.video-modal .video-frame iframe {
+.modal.video-modal .video-frame iframe,
+.modal.video-modal .video-player video,
+.modal.video-modal .video-player iframe {
   display: block;
   width: 100%;
   height: 100%;

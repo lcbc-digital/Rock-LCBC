@@ -4,11 +4,10 @@
                  anything beyond the second is ignored. The group is omitted entirely when nothing
                  renders.
 
-                 Buttons pointing at this site WERE tagged for the dashboard by Common/TrackedUrl.lava.
-                 That is disabled, see the Tracking Tag block below. Used by the module templates and
-                 the header and footer CTAs; an anchor that cannot use this partial calls
-                 TrackedUrl.lava directly, and Features/Home/Partials/Hero.lava still does, so the
-                 hero's Commit button is the one button still reporting where it came from.
+                 Buttons pointing at this site are tagged for the dashboard by Common/TrackedUrl.lava.
+                 Used by the module templates and the header and footer CTAs; an anchor that cannot
+                 use this partial calls TrackedUrl.lava directly, as Features/Home/Partials/Hero.lava
+                 does.
 
     Parameters:
         buttons   - The buttons to render, in order. (Optional, Array)
@@ -87,27 +86,14 @@
             {% assign buttonStyle = buttonStyles | Last %}
         {% endif %}
 
-        //- lava-lint-disable no-commented-lava
-        /-
-            MARK: Tracking Tag
-            DISABLED. Tagging is what feeds Button Interactions on the dashboard, and that panel is
-            commented out too: the dataset query behind it had to read every component on the site
-            for 30 days.
+        //- MARK: Tracking Tag
+        //- Feeds Button Interactions on the dashboard. Sits after the scheme is resolved above, so
+        //- TrackedUrl.lava can tell internal from external.
+        {% capture buttonTrackedUrl %}{% include '~~/Assets/Lava/Custom/Common/TrackedUrl.lava', trackedUrl:buttonUrl, trackedLabel:button.Value, trackedContext:context %}{% endcapture %}
+        {% assign buttonTrackedUrl = buttonTrackedUrl | Trim %}
 
-            Restore this block and the url line below TOGETHER. Untagged, the buttons still work and
-            still report as ordinary page views; what is lost is which button sent someone there.
-
-            Sat here, after the scheme is resolved above, so TrackedUrl.lava could tell internal from
-            external.
-
-            {% capture buttonTrackedUrl %}{% include '~~/Assets/Lava/Custom/Common/TrackedUrl.lava', trackedUrl:buttonUrl, trackedLabel:button.Value, trackedContext:context %}{% endcapture %}
-            {% assign buttonTrackedUrl = buttonTrackedUrl | Trim %}
-        -/
-
-        //- buttonUrl, not buttonTrackedUrl, while the tracking above is disabled. Leaving it on the
-        //- tagged variable would render every button with an empty href.
         {% assign renderButton = ''
-            | AddToDictionary:'url',buttonUrl
+            | AddToDictionary:'url',buttonTrackedUrl
             | AddToDictionary:'text',button.Value
             | AddToDictionary:'style',buttonStyle
         %}

@@ -42,6 +42,10 @@
 //- Must match dashboardInternalMedium in Features/Dashboard/Base.lava.
 {% assign trackedMedium = 'internal' %}
 
+//- The public addresses of this site, host then first path segment, without www. The site is served
+//- through the CDN, so the host Rock sees is never the host in these links.
+{% assign trackedPublicRoots = 'lcbcchurch.com/greaterthings,lcbcchurch.com/greater-things' | Split:',' %}
+
 //- MARK: Context
 {% assign trackedSourcePageId = 'Global' | Page:'Id' %}
 
@@ -74,7 +78,8 @@
 /- No scheme is relative, so internal. An absolute url is internal when its host is this host, which
     matters because a Global Attribute holds the whole url: the header and footer CTAs arrive as
     https://thissite/... and would otherwise read as somebody else's site. www is ignored on both
-    sides; a port is dropped with the path.
+    sides; a port is dropped with the path. It is also internal when it starts with one of
+    trackedPublicRoots, because behind the CDN the host comparison alone never matches.
 -/
 {% assign trackedIsInternal = false %}
 
@@ -88,6 +93,14 @@
         {% assign trackedLinkHost = trackedBase | Split:'//' | Last | Split:'/' | First | Split:'?' | First | Split:':' | First | Downcase | Replace:'www.','' %}
 
         {% if trackedCurrentHost != blank and trackedLinkHost == trackedCurrentHost %}
+            {% assign trackedIsInternal = true %}
+        {% endif %}
+
+        {% assign trackedLinkSegments = trackedBase | Split:'//' | Last | Split:'?' | First | Split:'/' %}
+        {% assign trackedLinkSegment = trackedLinkSegments[1] | Downcase %}
+        {% capture trackedLinkRoot %}{{ trackedLinkHost }}/{{ trackedLinkSegment }}{% endcapture %}
+
+        {% if trackedPublicRoots contains trackedLinkRoot %}
             {% assign trackedIsInternal = true %}
         {% endif %}
     {% endif %}

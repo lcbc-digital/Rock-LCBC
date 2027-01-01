@@ -64,3 +64,11 @@
     background: var(--modal-backdrop-color, var(--black));
     opacity: var(--modal-backdrop-opacity, 0.85);
 }
+
+html {
+    scrollbar-gutter: stable;
+}
+
+body.modal-open {
+    padding-right: 0 !important;
+}

@@ -161,17 +161,10 @@
         </div>
     {% endif %}
 
-    /-
-        MARK: Button Interactions
-        DISABLED. The dataset query behind this panel read every component on the site for 30 days,
-        and the tagging that fed it is commented out in Common/ButtonGroup.lava.
-
-        Restore in three places together, or the panel renders empty: this include, the
-        buttonClickItems query and Buttons output in PersistedDatasets/dashboard.lava, and the
-        Tracking Tag block in ButtonGroup.lava. ButtonInteractions.lava itself is untouched.
-
-        {% include '~/Themes/GreaterThingsV1/Assets/Lava/Custom/Features/Dashboard/Partials/ButtonInteractions.lava' %}
-    -/
+    //- MARK: Button Interactions
+    //- Renders empty unless the buttonClickItems query and Buttons output in the dashboard persisted
+    //- dataset are live, and ButtonGroup.lava is tagging.
+    {% include '~/Themes/GreaterThingsV1/Assets/Lava/Custom/Features/Dashboard/Partials/ButtonInteractions.lava' %}
 
     //- MARK: Script
     <script>
