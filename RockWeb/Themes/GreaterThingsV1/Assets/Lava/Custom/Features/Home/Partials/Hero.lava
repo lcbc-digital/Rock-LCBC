@@ -7,25 +7,37 @@
 {% assign heroCtaUrl = heroCtaUrl | Trim %}
 
 //- MARK: Markup
+/- No gsap-fade on these: the script below hides each piece only until its turn, so the hero is never
+   left invisible when the script can't run. -/
 <div class="homepage-hero js-homepage-hero">
 
     <div class="container">
         <div class="content">
-            <h3 class="gsap-fade js-hero-overline">A Two-Year Spiritual Growth Journey in Generosity</h3>
-            <div class="title-wrapper gsap-fade js-hero-title">
+            <h3 class="js-hero-overline">A Two-Year Spiritual Growth Journey in Generosity</h3>
+            <div class="title-wrapper js-hero-title">
                 <h1>Greater Things</h1>
             </div>
-            <a href="{{ heroCtaUrl }}" class="btn btn-primary btn-lg text-uppercase gsap-fade js-hero-cta">Commit</a>
+            <a href="{{ heroCtaUrl }}" class="btn btn-primary btn-lg text-uppercase js-hero-cta">Commit</a>
         </div>
     </div>
 
 </div>
 
 //- MARK: Script
+/- The intro starts once the hero is parsed and its display font is in, instead of on window load. Load
+   waits for every image, font, video and tracker on the page: on a cold 4G load (measured 2026-12-03)
+   the hero stayed blank until about 6 s. Waiting for Bigger Display (18 KB) keeps the title from fading
+   in as DM Sans and then swapping; the 1.5 s cap keeps a slow font from holding the hero back.
+
+   Web Animations rather than GSAP: no library to wait for, and they run off the main thread while the
+   page is still loading. Each animation is created paused, which already hides its piece (fill
+   'backwards'), and they all play together once the font is ready. Without element.animate, or with
+   reduced motion, the hero simply shows. -/
 <script>
     (function () {
         var hero = document.querySelector('.js-homepage-hero');
-        if (!hero) return;
+        if (!hero || typeof hero.animate !== 'function') return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
         var overline = hero.querySelector('.js-hero-overline');
         var title = hero.querySelector('.js-hero-title');
@@ -59,27 +71,51 @@
             return chars;
         }
 
-        function play() {
-            if (typeof gsap === 'undefined') return;
+        var ease = 'cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+        var fadeIn = [
+            { opacity: 0 },
+            { opacity: 1 }
+        ];
+        var riseIn = [
+            { opacity: 0, transform: 'translate3d(0, 12px, 0)' },
+            { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+        ];
+        var animations = [];
 
-            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                gsap.set([title, overline, cta], { autoAlpha: 1 });
-                return;
-            }
-
-            var characters = splitCharacters(overline);
-
-            gsap.set(characters, { autoAlpha: 0, y: 12 });
-            gsap.set(overline, { autoAlpha: 1 });
-
-            var timeline = gsap.timeline({ defaults: { ease: 'power1.out', force3D: true } });
-
-            timeline
-                .fromTo(title, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.7 })
-                .to(characters, { autoAlpha: 1, y: 0, duration: 0.45, stagger: 0.015 }, '-=0.2')
-                .fromTo(cta, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.45 }, '-=0.25');
+        function queue(el, keyframes, delay, duration) {
+            if (!el) return;
+            var animation = el.animate(keyframes, { duration: duration, delay: delay, easing: ease, fill: 'backwards' });
+            animation.pause();
+            animations.push(animation);
         }
 
-        window.addEventListener('load', play);
+        //- Same timing as the old GSAP timeline: the title fades for 700 ms; the overline's letters rise
+        //- from 200 ms before that ends, 15 ms apart, 450 ms each; the button fades in over 450 ms,
+        //- starting 250 ms before the last letter lands.
+        var characters = overline ? splitCharacters(overline) : [];
+        var lettersStart = 500;
+        var lettersEnd = lettersStart + Math.max(characters.length - 1, 0) * 15 + 450;
+
+        queue(title, fadeIn, 0, 700);
+        characters.forEach(function (character, index) {
+            queue(character, riseIn, lettersStart + index * 15, 450);
+        });
+        queue(cta, fadeIn, lettersEnd - 250, 450);
+
+        var started = false;
+        function start() {
+            if (started) return;
+            started = true;
+            animations.forEach(function (animation) {
+                animation.play();
+            });
+        }
+
+        if (document.fonts && document.fonts.load) {
+            document.fonts.load('1em "Bigger Display"').then(start, start);
+            setTimeout(start, 1500);
+        } else {
+            start();
+        }
     })();
 </script>

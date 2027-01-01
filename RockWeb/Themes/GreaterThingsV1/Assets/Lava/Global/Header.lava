@@ -41,14 +41,17 @@
 {% assign drawerCascadeDuration = 620 %}
 {% assign drawerCascadeStagger = 100 %}
 {% assign drawerCascadeDistance = 12 %}
+{% assign introDuration = 500 %}
+{% assign introStagger = 90 %}
+{% assign introDistance = 30 %}
 
 //- MARK: Markup
 <header id="SiteHeader">
     <div class="container container-lg">
 
         //- DESKTOP
-        <div class="desktop-header d-none d-lg-flex" tt-cascade="fade-down" tt-cascade-stagger="90" tt-cascade-duration="500" tt-cascade-duration-increment="0" tt-cascade-distance="30" tt-cascade-media="(min-width: 1200px)">
-            <a href="{{ homeLinkUrl }}" class="btn btn-ghost btn-sm no-grow site-logo-link" tt-cascade-item>
+        <div class="desktop-header d-none d-lg-flex" data-header-intro>
+            <a href="{{ homeLinkUrl }}" class="btn btn-ghost btn-sm no-grow site-logo-link" data-header-intro-item>
                 <img src="{{ siteLogoUrl }}" alt="{{ logoAltText }}" class="site-logo-image">
             </a>
 
@@ -64,7 +67,7 @@
                             {% assign itemClass = 'dropdown' %}
                         {% endif %}
 
-                        <li class="{{ itemClass }}" tt-cascade-item>
+                        <li class="{{ itemClass }}" data-header-intro-item>
                             <a href="{{ childPage.Url }}" class="{{ navLinkClass }} dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">{{ childPage.Title }}</a>
 
                             <ul class="dropdown-menu nav nav-pills nav-stacked">
@@ -86,7 +89,7 @@
                             {% assign itemClass = 'active' %}
                         {% endif %}
 
-                        <li class="{{ itemClass }}" tt-cascade-item>
+                        <li class="{{ itemClass }}" data-header-intro-item>
                             <a href="{{ childPage.Url }}" class="{{ navLinkClass }}">{{ childPage.Title }}</a>
                         </li>
                     {% endif %}
@@ -101,32 +104,32 @@
                         {% assign itemClass = '' %}
                     {% endif %}
 
-                    <li class="{{ itemClass }}" tt-cascade-item>
+                    <li class="{{ itemClass }}" data-header-intro-item>
                         <a href="{{ includedPageParts.Value }}" class="{{ navLinkClass }}">{{ includedPageParts.Key }}</a>
                     </li>
                 {% endfor %}
             </ul>
 
             {% if ctaButtons != empty %}
-                {% include '~~/Assets/Lava/Custom/Common/ButtonGroup.lava', buttons:ctaButtons, styles:'btn-primary text-uppercase header-cta', direction:'row', context:'header', wrapperattributes:'tt-cascade-item' %}
+                {% include '~~/Assets/Lava/Custom/Common/ButtonGroup.lava', buttons:ctaButtons, styles:'btn-primary text-uppercase header-cta', direction:'row', context:'header', wrapperattributes:'data-header-intro-item' %}
             {% else %}
                 <div class="header-cta" aria-hidden="true"></div>
             {% endif %}
         </div>
 
         //- MOBILE
-        <div class="mobile-header d-flex d-lg-none" tt-cascade="fade-down" tt-cascade-stagger="90" tt-cascade-duration="500" tt-cascade-duration-increment="0" tt-cascade-distance="30" tt-cascade-media="(max-width: 1199px)">
-            <a href="{{ homeLinkUrl }}" class="btn btn-ghost btn-sm no-grow site-logo-link" tt-cascade-item>
+        <div class="mobile-header d-flex d-lg-none" data-header-intro>
+            <a href="{{ homeLinkUrl }}" class="btn btn-ghost btn-sm no-grow site-logo-link" data-header-intro-item>
                 <img src="{{ siteLogoUrl }}" alt="{{ logoAltText }}" class="site-logo-image">
             </a>
 
             <div class="d-flex flex-row gap-2">
                 {% if ctaButtons != empty %}
-                    {% include '~~/Assets/Lava/Custom/Common/ButtonGroup.lava', buttons:ctaButtons, styles:'btn-primary btn-sm text-uppercase header-cta', direction:'row', context:'header', wrapperattributes:'tt-cascade-item' %}
+                    {% include '~~/Assets/Lava/Custom/Common/ButtonGroup.lava', buttons:ctaButtons, styles:'btn-primary btn-sm text-uppercase header-cta', direction:'row', context:'header', wrapperattributes:'data-header-intro-item' %}
                 {% else %}
                     <div class="header-cta" aria-hidden="true"></div>
                 {% endif %}
-                <button type="button" class="btn btn-ghost btn-icon js-site-header-toggle" tt-cascade-item aria-expanded="false" aria-controls="site-header-drawer" aria-label="Open menu">
+                <button type="button" class="btn btn-ghost btn-icon js-site-header-toggle" data-header-intro-item aria-expanded="false" aria-controls="site-header-drawer" aria-label="Open menu">
                     <span class="site-header-toggle-icons">
                         <i class="ti ti-menu" aria-hidden="true"></i>
                         <i class="ti ti-x" aria-hidden="true"></i>
@@ -135,6 +138,45 @@
             </div>
         </div>
     </div>
+
+    //- INTRO
+    /- The entrance plays the moment the header is parsed. It used to go through TT-Cascade, which starts
+       on window load, after every image, font, video and tracker on the page has arrived. On a cold 4G
+       load (measured 2026-12-03) the header was drawn at 1.9 s but its items stayed hidden until 6.3 s;
+       on slow 4G, 6 s and 33 s.
+
+       Web Animations rather than GSAP or a CSS animation: they need no library, run off the main thread
+       while the page is still loading, and keep going when the Obsidian Page Menu block moves this header
+       into its component a few seconds later. A CSS animation restarts at that move.
+
+       fill 'backwards' hides each item only until its turn and then hands back to the stylesheet, so
+       without element.animate, or with reduced motion, the header simply shows. -/
+    <script>
+        (function () {
+            var header = document.getElementById('SiteHeader');
+            if (!header || typeof header.animate !== 'function') return;
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+            var rows = header.querySelectorAll('[data-header-intro]');
+            for (var r = 0; r < rows.length; r++) {
+                var items = rows[r].querySelectorAll('[data-header-intro-item]');
+                for (var i = 0; i < items.length; i++) {
+                    items[i].animate(
+                        [
+                            { opacity: 0, transform: 'translate3d(0, -{{ introDistance }}px, 0)' },
+                            { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+                        ],
+                        {
+                            duration: {{ introDuration }},
+                            delay: i * {{ introStagger }},
+                            easing: 'cubic-bezier(0.25, 1, 0.5, 1)',
+                            fill: 'backwards'
+                        }
+                    );
+                }
+            }
+        })();
+    </script>
 
     //- MOBILE DRAWER
     <div id="site-header-drawer" class="site-header-drawer" hidden>
